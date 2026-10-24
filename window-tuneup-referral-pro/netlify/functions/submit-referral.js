@@ -6,7 +6,7 @@
  *
  * Only a valid, active partner code can create a lead, and the lead is credited to that partner.
  */
-const { reply, clean, sb, phone10, formatPhone10, smsRoman } = require('../lib/server');
+const { reply, clean, sb, phone10, formatPhone10, smsRoman, validEmail } = require('../lib/server');
 
 const MIN_FILL_MS = 2500;
 const DUPLICATE_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -27,11 +27,14 @@ exports.handler = async (event) => {
     const digits = phone10(b.phone);
     const address = clean(b.address, 250);
     const notes = clean(b.notes, 1000);
+    const emailRaw = clean(b.email, 200);
+    const email = emailRaw && validEmail(emailRaw) ? emailRaw.toLowerCase() : null;
     const fields = {};
     if (!ref) fields.ref = 'required';
     if (name.length < 2) fields.name = 'Please enter their name.';
     if (!digits) fields.phone = 'Enter a 10-digit cell phone number.';
     if (address.length < 5) fields.address = 'Please enter the property address.';
+    if (emailRaw && !email) fields.email = 'Enter a valid email, or leave it blank.';
     if (b.consent !== true) fields.consent = 'Please confirm the customer expects our call.';
     if (Object.keys(fields).length) return reply(422, { error: 'validation', fields });
 
@@ -53,7 +56,7 @@ exports.handler = async (event) => {
       method: 'POST',
       prefer: 'return=representation',
       body: {
-        partner_id: partner.id, prospect_name: name, prospect_phone: phone, property_address: address,
+        partner_id: partner.id, prospect_name: name, prospect_phone: phone, prospect_email: email, property_address: address,
         notes: notes || null, status: 'new', customer_consent: true, source: 'public_link'
       }
     });
