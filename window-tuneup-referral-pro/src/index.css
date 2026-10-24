@@ -7,7 +7,7 @@ body { margin: 0; min-width: 320px; }
 button, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
 .surface { @apply rounded-2xl border border-slate-200 bg-white shadow-soft; }
-.field { @apply mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-blue-100; }
+.field { @apply mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base outline-none sm:text-sm transition focus:border-brand-blue focus:ring-2 focus:ring-blue-100; }
 .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50; }
 .btn-secondary { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50; }
 
@@ -17,4 +17,10 @@ button { cursor: pointer; }
   .print-area, .print-area * { visibility: visible; }
   .print-area { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; border: none; }
   .no-print { display: none !important; }
+}
+
+/* Phones and tablets: comfortable tap targets. Text fields are 16px on small screens so iPhones do not zoom in when you tap one. */
+@media (pointer: coarse) {
+  .btn-primary, .btn-secondary { min-height: 44px; }
+  select.field, input.field { min-height: 44px; }
 }
