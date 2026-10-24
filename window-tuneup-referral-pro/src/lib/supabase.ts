@@ -23,7 +23,7 @@ export type Referral = {
   property_address: string; notes: string | null; status: ReferralStatus;
   final_job_value: number | null; commission_amount: number | null; invoice_number?: string | null;
   commission_type?: 'percent' | 'fixed' | null; commission_value?: number | null;
-  cancel_reason?: string | null; duplicate_of?: string | null; duplicate_resolution?: 'kept_original' | 'credited_new' | 'promoted' | null;
+  prospect_email?: string | null; cancel_reason?: string | null; duplicate_of?: string | null; duplicate_resolution?: 'kept_original' | 'credited_new' | 'promoted' | null;
   created_at: string; inspection_at?: string | null;
 };
 export const statusLabel: Record<ReferralStatus, string> = {
