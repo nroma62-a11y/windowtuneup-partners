@@ -29,6 +29,14 @@ export default function DuplicatesReview({ onChanged }: { onChanged: () => void 
     await load(); onChanged();
   }
 
+  async function remove(id: string) {
+    if (!window.confirm('Delete this submission permanently? A record of the deletion is kept.')) return;
+    setError('');
+    const { error: e } = await supabase.rpc('delete_referral', { p_referral_id: id, p_reason: 'Deleted from the duplicates queue' });
+    if (e) return setError(e.message);
+    await load(); onChanged();
+  }
+
   if (!items.length && !error) return null;
   return (
     <section className="mb-6 rounded-2xl border border-amber-200 bg-amber-50/60 p-5">
@@ -48,6 +56,7 @@ export default function DuplicatesReview({ onChanged }: { onChanged: () => void 
                 <button className="btn-primary !py-2 text-xs" onClick={() => resolve(d.id, 'keep')}>Keep original partner</button>
                 <button className="btn-secondary !py-2 text-xs" disabled={locked} title={locked ? 'The original is already sold, completed, or cancelled' : undefined} onClick={() => resolve(d.id, 'credit_new')}>Credit {d.partners?.name ?? 'new partner'} instead</button>
                 <button className="btn-secondary !py-2 text-xs" onClick={() => resolve(d.id, 'promote')}>Treat as a new lead</button>
+                <button className="btn-secondary !py-2 text-xs !text-red-700" onClick={() => remove(d.id)}>Delete this submission</button>
               </div>
             </div>
           );

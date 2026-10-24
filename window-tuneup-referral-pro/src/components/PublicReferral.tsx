@@ -7,7 +7,7 @@ import { formatPhone, isCompletePhone } from '../lib/format';
 export default function PublicReferral() {
   const ref = useMemo(() => decodeURIComponent(window.location.pathname.split('/')[2] ?? ''), []);
   const openedAt = useMemo(() => Date.now(), []);
-  const [form, setForm] = useState({ name: '', phone: '', address: '', notes: '', website: '' });
+  const [form, setForm] = useState({ name: '', phone: '', address: '', notes: '', website: '', email: '' });
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -23,7 +23,7 @@ export default function PublicReferral() {
     try {
       const res = await fetch('/.netlify/functions/submit-referral', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ref, name: form.name, phone: form.phone, address: form.address, notes: form.notes, consent, website: form.website, t: openedAt })
+        body: JSON.stringify({ ref, name: form.name, phone: form.phone, email: form.email, address: form.address, notes: form.notes, consent, website: form.website, t: openedAt })
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) return setDone(true);
@@ -53,6 +53,7 @@ export default function PublicReferral() {
             <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
             <label className="block text-sm font-semibold">Their name<input className="field" required autoComplete="off" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />{fe('name')}</label>
             <label className="block text-sm font-semibold">Their cell phone<input className="field" required type="tel" inputMode="tel" autoComplete="off" placeholder="(780) 555-0123" value={form.phone} onChange={(e) => setForm({ ...form, phone: formatPhone(e.target.value) })} />{fe('phone')}</label>
+            <label className="block text-sm font-semibold">Their email <span className="font-normal text-slate-400">(optional)</span><input className="field" type="email" inputMode="email" autoComplete="off" placeholder="name@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />{fe('email')}</label>
             <div className="block text-sm font-semibold"><label htmlFor="pub-address">Property address</label><AddressInput id="pub-address" value={form.address} onChange={(address) => setForm({ ...form, address })} placeholder="Start typing the street address" />{fe('address')}</div>
             <label className="block text-sm font-semibold">What's going on with it? <span className="font-normal text-slate-400">(optional)</span><textarea className="field min-h-20 resize-y" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Foggy glass, drafts, won't lock…" /></label>
             <label className="flex items-start gap-2 text-sm font-normal"><input type="checkbox" className="mt-1 h-4 w-4" checked={consent} onChange={(e) => setConsent(e.target.checked)} /><span>The customer knows I'm passing along their info and expects us to reach out.</span></label>
