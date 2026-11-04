@@ -31,11 +31,11 @@ exports.handler = async (event) => {
     const email = emailRaw && validEmail(emailRaw) ? emailRaw.toLowerCase() : null;
     const fields = {};
     if (!ref) fields.ref = 'required';
-    if (name.length < 2) fields.name = 'Please enter their name.';
+    if (name.length < 2) fields.name = 'Please enter your name.';
     if (!digits) fields.phone = 'Enter a 10-digit cell phone number.';
     if (address.length < 5) fields.address = 'Please enter the property address.';
     if (emailRaw && !email) fields.email = 'Enter a valid email, or leave it blank.';
-    if (b.consent !== true) fields.consent = 'Please confirm the customer expects our call.';
+    if (b.consent !== true) fields.consent = 'Please tick the box so we can contact you.';
     if (Object.keys(fields).length) return reply(422, { error: 'validation', fields });
 
     const partners = await sb(`/rest/v1/partners?share_code=eq.${encodeURIComponent(ref)}&role=eq.partner&active=eq.true&select=id,name`);
