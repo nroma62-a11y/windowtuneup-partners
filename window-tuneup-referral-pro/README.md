@@ -89,3 +89,16 @@ The function requires an authenticated **admin** caller and server-side secrets.
 - `npm run dev` — local development server
 - `npm run build` — type-check and production build
 - `npm run preview` — preview the production build
+
+## Partner features (Nov 2026)
+
+Run `schema-partner-features.sql` after `schema-hardening.sql`, and deploy `supabase/functions/partner-notify` (no JWT check; it only sends messages already queued by the database).
+
+- **Status updates and payout notices**: when a referral is contacted, booked for inspection, quoted, sold or cancelled, when a commission or bonus is recorded, and when a payout is marked paid, the partner gets an email (Resend). Texts are sent too if `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_PHONE_NUMBER` are set as Supabase function secrets and `VITE_PARTNER_SMS=on` is set in Netlify (it shows the "Text me" option). Every message is logged in `partner_notifications`.
+- **Settings**: partners choose their payout method (e-Transfer email, cheque address or cash), which updates they get, and their partner type.
+- **Share kit**: ready-made texts and emails with the partner's link, tailored to their partner type, plus printable QR cards.
+- **Bonuses and tiers**: rules live in `partner_bonus_rules` (an inspection bonus, and milestone tiers by sold jobs). The starter rules are switched off until you set `active = true`. Bonuses are recorded as `kind = 'bonus'` payouts and paid like any other payout.
+- **Partner notes**: set `referrals.partner_note` to show the partner a short note, such as why a job didn't go ahead.
+- **Year-end summary**: the payout statement prints a year summary with commissions and bonuses.
+- **Home-screen app**: the portal can be installed on a phone, with a "Send a referral" shortcut.
+- **Partner-type landing page**: `/r/<code>` greets visitors with "Referred by <first name>" and wording for that partner type (`netlify/functions/referral-info.js`).
