@@ -1,0 +1,17 @@
+{
+  "name": "Referral Pro · Window Tune-Up Co.",
+  "short_name": "Referral Pro",
+  "description": "Send referrals to Window Tune-Up Co. and track your earnings.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#007BFF",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Send a referral", "short_name": "Refer", "url": "/?action=refer", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
