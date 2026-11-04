@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, ClipboardPaste, House, Link2, ListChecks, LogOut, Plus, Send, Settings, Share2, Wallet } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 
 import { Partner, Referral, partnerTypeLabel, statusLabel, supabase } from '../lib/supabase';
 import ShareKit from './ShareKit';
@@ -51,7 +52,7 @@ export default function PartnerPortal({partner:initial,onSignOut}:Props) {
  <nav aria-label="Portal sections" className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white sm:hidden" style={{paddingBottom:'env(safe-area-inset-bottom)'}}><div className="grid grid-cols-5">{TABS.filter(t=>t.id!=='settings').map(t=><button key={t.id} onClick={()=>go(t.id)} aria-current={tab===t.id?'page':undefined} className={`flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-semibold ${tab===t.id?'text-brand-blue':'text-slate-500'}`}>{t.id==='refer'?<span className={`-mt-5 rounded-full p-3 text-white shadow-lg ${tab==='refer'?'bg-blue-700':'bg-brand-blue'}`}><t.Icon size={20}/></span>:<t.Icon size={20}/>}{t.label}</button>)}</div></nav></div>
 }
 type Tab='home'|'refer'|'referrals'|'share'|'earnings'|'settings';
-const TABS:{id:Tab;label:string;Icon:React.ComponentType<{size?:number}>}[]=[{id:'home',label:'Home',Icon:House},{id:'referrals',label:'Referrals',Icon:ListChecks},{id:'refer',label:'Refer',Icon:Send},{id:'share',label:'Share',Icon:Share2},{id:'earnings',label:'Earnings',Icon:Wallet},{id:'settings',label:'Settings',Icon:Settings}];
+const TABS:{id:Tab;label:string;Icon:LucideIcon}[]=[{id:'home',label:'Home',Icon:House},{id:'referrals',label:'Referrals',Icon:ListChecks},{id:'refer',label:'Refer',Icon:Send},{id:'share',label:'Share',Icon:Share2},{id:'earnings',label:'Earnings',Icon:Wallet},{id:'settings',label:'Settings',Icon:Settings}];
 function Stat({label,value}:{label:string,value:string}){return <div className="surface p-3 sm:p-5"><p className="text-xs text-slate-500 sm:text-sm">{label}</p><p className="mt-1 text-lg font-bold tracking-tight tabular-nums sm:mt-2 sm:text-2xl">{value}</p></div>}
 function dupLabel(l:Referral){if(!l.duplicate_of)return null;return l.duplicate_resolution==='kept_original'?'Already referred':l.duplicate_resolution==='credited_new'?'Credited to you':'Under review'}
 function Status({status}:{status:Referral['status']}){const styles:Record<string,string>={new:'bg-blue-50 text-blue-700',contacted:'bg-violet-50 text-violet-700',inspection_scheduled:'bg-amber-50 text-amber-700',quoted:'bg-slate-100 text-slate-700',purchased:'bg-emerald-50 text-emerald-700',completed:'bg-emerald-100 text-emerald-800',cancelled:'bg-slate-100 text-slate-500',closed:'bg-slate-100 text-slate-500'};return <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${styles[status]||styles.new}`}>{statusLabel[status]}</span>}
