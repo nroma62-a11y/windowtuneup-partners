@@ -36,9 +36,10 @@ export type Referral = {
   final_job_value: number | null; commission_amount: number | null; invoice_number?: string | null;
   commission_type?: 'percent' | 'fixed' | null; commission_value?: number | null;
   prospect_email?: string | null; partner_note?: string | null; cancel_reason?: string | null; duplicate_of?: string | null; duplicate_resolution?: 'kept_original' | 'credited_new' | 'promoted' | null;
-  created_at: string; inspection_at?: string | null;
+  created_at: string; inspection_at?: string | null; install_at?: string | null;
 };
+/* the same names the CRM uses for each step */
 export const statusLabel: Record<ReferralStatus, string> = {
-  new: 'New Lead', contacted: 'Contacted', inspection_scheduled: 'Inspection Booked',
-  quoted: 'Quoted', purchased: 'Purchased', completed: 'Completed', cancelled: 'Cancelled', closed: 'Closed'
+  new: 'New', contacted: 'New', inspection_scheduled: 'Inspection booked',
+  quoted: 'Quoted', purchased: 'Sold', completed: 'Completed', cancelled: 'Lost', closed: 'Completed'
 };
