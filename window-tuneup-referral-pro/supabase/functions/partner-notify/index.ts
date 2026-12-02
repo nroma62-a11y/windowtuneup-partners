@@ -26,12 +26,13 @@ type Msg = { subject: string; line: string; extra?: string };
 function compose(kind: string, n: any, r: any, p: any, partner: any): Msg | null {
   const who = shortName(r?.prospect_name);
   const note = r?.partner_note ? `Note from Roman: ${r.partner_note}` : undefined;
+  const lostWhy = [r?.cancel_reason ? `Why: ${r.cancel_reason}` : "", note ?? ""].filter(Boolean).join(" · ") || undefined;
   switch (kind) {
     case "status_contacted": return { subject: `We reached ${who}`, line: `Quick update: we've been in touch with ${who}, the customer you referred.` };
     case "status_inspection_scheduled": return { subject: `Inspection booked for ${who}`, line: `Good news: ${who} has booked an inspection with us.` };
     case "status_quoted": return { subject: `${who} has a quote`, line: `We've sent ${who} a quote. We'll let you know as soon as they decide.` };
     case "status_purchased": return { subject: `Job sold: ${who}`, line: `${who} went ahead with the job! Your commission is confirmed once the job is invoiced, and paid after it's complete.` };
-    case "status_cancelled": return { subject: `Update on ${who}`, line: `${who} has decided not to go ahead for now. Thanks for the referral, it's still on record.`, extra: note };
+    case "status_cancelled": return { subject: `Update on ${who}`, line: `${who} has decided not to go ahead for now. Thanks for the referral, it's still on record.`, extra: lostWhy };
     case "commission_pending": return { subject: `Job sold: ${money(p?.amount)} commission pending`, line: `${who} went ahead with the job. Your commission of ${money(p?.amount)} is confirmed and will be paid once the job is complete.` };
     case "bonus_earned": return { subject: `You earned a ${money(p?.amount)} bonus`, line: `You've earned a ${money(p?.amount)} bonus${p?.note ? ` (${p.note})` : ""}. It's added to your pending earnings.` };
     case "payout_paid": return { subject: `${money(p?.amount)} sent to you`, line: `We've sent you ${money(p?.amount)}${methodText(partner?.payout_method, partner?.payout_gift_store)}${p?.kind === "bonus" ? (p?.note ? ` for your ${p.note}` : " for your bonus") : r ? ` for the ${who} job` : ""}. Thank you for the referral!` };
@@ -94,7 +95,7 @@ Deno.serve(async (req) => {
 
   const { data: partner } = await sb.from("partners").select("name,email,phone,role,active,notify_email,notify_sms,payout_method,payout_gift_store").eq("id", n.partner_id).maybeSingle();
   if (!partner || partner.role !== "partner" || partner.active === false) { await finish("skipped: inactive"); return new Response("Skipped", { status: 200 }); }
-  const { data: r } = n.referral_id ? await sb.from("referrals").select("prospect_name,status,partner_note").eq("id", n.referral_id).maybeSingle() : { data: null };
+  const { data: r } = n.referral_id ? await sb.from("referrals").select("prospect_name,status,partner_note,cancel_reason").eq("id", n.referral_id).maybeSingle() : { data: null };
   const { data: p } = n.payout_id ? await sb.from("payouts").select("amount,kind,note,status").eq("id", n.payout_id).maybeSingle() : { data: null };
   const m = compose(n.kind, n, r, p, partner);
   if (!m) { await finish("skipped: unknown kind"); return new Response("Skipped", { status: 200 }); }
